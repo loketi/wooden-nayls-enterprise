@@ -15,7 +15,7 @@
   },
   "env": {
     "demo": {
-      "name": "wooden-nayls-demo",
+      "name": "wooden-nayls-enterprise",
       "main": "@astrojs/cloudflare/entrypoints/server",
       "compatibility_date": "2026-12-12",
       "assets": {
@@ -28,7 +28,7 @@
       "workers_dev": true,
       "vars": {
         "APP_ENV": "demo",
-        "SITE_URL": "https://wooden-nayls-demo.workers.dev",
+        "SITE_URL": "https://wooden-nayls-enterprise.workers.dev",
         "WHATSAPP_NUMBER": "254737786390",
       },
       // Replace database_id with the real D1 id from `wrangler d1 create`.
