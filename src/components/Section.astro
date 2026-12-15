@@ -1,0 +1,119 @@
+---
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  /** Section background. `primary` is for call-to-action bands only. */
+  tone?: 'default' | 'alt' | 'glass' | 'primary';
+  spacing?: 'sm' | 'md' | 'lg';
+  /** Set false to control the inner width yourself. */
+  container?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  tone = 'default',
+  spacing = 'md',
+  container = true,
+  class: className,
+} = Astro.props;
+
+const hasHeader = Boolean(eyebrow || title);
+---
+
+<section
+  id={id}
+  class:list={['section', `section--${tone}`, `section--${spacing}`, className]}
+>
+  <div class={container ? 'container' : undefined}>
+    {
+      hasHeader && (
+        <div class="section__header">
+          <div class="section__heading">
+            {eyebrow && <p class="section__eyebrow">{eyebrow}</p>}
+            {title && <h2 class="section__title">{title}</h2>}
+          </div>
+          {Astro.slots.has('actions') && (
+            <div class="section__actions">
+              <slot name="actions" />
+            </div>
+          )}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .section--sm {
+    padding-block: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .section--lg {
+    padding-block: clamp(3.5rem, 9vw, 6rem);
+  }
+
+  .section--alt {
+    background-color: var(--color-bg-alt);
+  }
+
+  .section--glass {
+    background-color: var(--color-bg-glass);
+  }
+
+  .section--primary {
+    --color-focus: var(--color-focus-on-dark);
+
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+  }
+
+  .section--primary a {
+    color: var(--color-text-light);
+  }
+
+  .section__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .section__heading {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 44rem;
+  }
+
+  .section__eyebrow {
+    color: var(--color-primary-dark);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .section--primary .section__eyebrow {
+    color: var(--color-text-light);
+  }
+
+  .section__title {
+    font-size: var(--text-2xl);
+  }
+
+  .section__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

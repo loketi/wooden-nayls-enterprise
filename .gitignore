@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.wrangler/
+
+# Local secrets and per-environment variables
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+
+# Local tooling
+.aider/
+REPO_MAP.md
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Backups (may contain exported DB/media)
+backups/
+
+# Original large media (only compressed, web-ready files belong in git)
+/videos/
+videos/original/
+media-source/
+*.orig.mp4

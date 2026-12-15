@@ -1,0 +1,85 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { listAdminProjects } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import { formatNairobi } from '../../../lib/time';
+
+const projects = await listAdminProjects();
+const created = Astro.url.searchParams.get('created') === '1';
+const saved = Astro.url.searchParams.get('saved') === '1';
+const deleted = Astro.url.searchParams.get('deleted') === '1';
+const error = Astro.url.searchParams.get('error') ?? '';
+
+const statusLabels = {
+  draft: 'Draft',
+  scheduled: 'Scheduled',
+  published: 'Live on website',
+  archived: 'Archived',
+} as const;
+
+const progressLabels = {
+  upcoming: 'Upcoming',
+  in_progress: 'In progress',
+  completed: 'Completed',
+} as const;
+
+function statusClass(state: keyof typeof statusLabels) {
+  return `admin-status admin-status--${state}`;
+}
+---
+<AdminLayout
+  title="Projects"
+  heading="Projects"
+  lede="Add and manage your project photos and details. You can save a draft, publish now, or schedule it for later."
+  backHref="/admin/"
+  backLabel="Back to dashboard"
+>
+  {created && <div class="admin-notice admin-notice--success"><p>Project saved.</p></div>}
+  {saved && <div class="admin-notice admin-notice--success"><p>Changes saved.</p></div>}
+  {deleted && <div class="admin-notice admin-notice--success"><p>The draft project was deleted.</p></div>}
+  {error && <div class="admin-notice admin-notice--error"><p>{error}</p></div>}
+
+  <div style="margin-bottom:1rem;">
+    <a class="admin-btn admin-btn--primary" href="/admin/projects/new/">+ Add a new project</a>
+  </div>
+
+  {projects.length === 0 ? (
+    <div class="admin-empty">
+      <p>You have not added any projects yet.</p>
+      <a class="admin-btn admin-btn--primary" href="/admin/projects/new/">Add your first project</a>
+    </div>
+  ) : (
+    <div class="admin-list" aria-label="Projects list">
+      {projects.map((project) => {
+        const thumb = project.cover_thumb_r2_key ?? project.cover_r2_key;
+        return (
+          <article class="admin-item">
+            {thumb ? (
+              <img class="admin-item__thumb" src={mediaUrl(thumb)} alt={project.cover_alt ?? ''} width="88" height="88" loading="lazy" />
+            ) : (
+              <div class="admin-item__thumb admin-item__thumb--empty" aria-hidden="true">No photo</div>
+            )}
+            <div>
+              <h2 class="admin-item__title">{project.title}</h2>
+              <p class="admin-item__meta">
+                {project.location ? `${project.location} · ` : ''}
+                {progressLabels[project.progress_status]}
+                {' · '}{project.image_count} photo{project.image_count === 1 ? '' : 's'}
+                {' · '}{project.video_count} video{project.video_count === 1 ? '' : 's'}
+              </p>
+              <div class="admin-item__badges">
+                <span class={statusClass(project.publish_state)}>{statusLabels[project.publish_state]}</span>
+                {project.publish_state === 'scheduled' && project.publish_at && (
+                  <span class="admin-item__meta">Shows on: {formatNairobi(project.publish_at)} (Kenya time)</span>
+                )}
+              </div>
+            </div>
+            <div class="admin-item__actions">
+              <a class="admin-btn admin-btn--secondary" href={`/admin/projects/${project.id}/`}>Edit</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  )}
+</AdminLayout>

@@ -1,0 +1,195 @@
+---
+import Badge from './Badge.astro';
+import Button from './Button.astro';
+import Modal from './Modal.astro';
+import type { MediaRow, ProductWithCategoryRow } from '../lib/db';
+import { mediaUrl, paragraphs } from '../lib/media';
+import { formatKes, hasDiscount, productModalId, productSharePath } from '../lib/products';
+
+interface Props {
+  product: ProductWithCategoryRow;
+  media: MediaRow[];
+  /** Absolute share URL included in the WhatsApp message. */
+  shareUrl: string;
+  /** Pre-filled WhatsApp link for this product. */
+  inquiryUrl: string;
+}
+
+const { product, media, shareUrl, inquiryUrl } = Astro.props;
+
+const modalId = productModalId(product);
+const shareHref = productSharePath(product.slug);
+const images = media.filter((item) => item.kind === 'image' && item.r2_key);
+const descriptionParagraphs = paragraphs(product.description);
+const oldPrice =
+  hasDiscount(product) && product.old_price_kes !== null
+    ? formatKes(product.old_price_kes)
+    : null;
+---
+
+<Modal id={modalId} title={product.name} size="lg" class="product-modal">
+  <div class="product-modal__badges">
+    {product.category_name ? <Badge tone="neutral">{product.category_name}</Badge> : null}
+    {product.is_sample ? <Badge tone="outline">Sample</Badge> : null}
+  </div>
+
+  {
+    images.length > 0 ? (
+      <ul role="list" class:list={['product-modal__images', images.length === 1 && 'is-single']}>
+        {images.map((image) => {
+          const src = mediaUrl(image.r2_key ?? '');
+          return (
+            <li>
+              <a
+                class="product-modal__image-link"
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open a larger version: ${image.alt}`}
+              >
+                <img
+                  src={src}
+                  width={image.width ?? 1000}
+                  height={image.height ?? 1000}
+                  alt={image.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="product-modal__placeholder">A photo of this item is coming soon.</p>
+    )
+  }
+
+  <p class="product-modal__price">
+    {
+      oldPrice && (
+        <s class="product-modal__old">
+          <span class="visually-hidden">Old price </span>
+          {oldPrice}
+        </s>
+      )
+    }
+    <span class="product-modal__amount">{formatKes(product.price_kes)}</span>
+  </p>
+
+  <div class="product-modal__description">
+    {descriptionParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+
+  <p class="product-modal__note">
+    Prices are in Kenyan shillings and are a guide. Confirm the current price and availability on
+    WhatsApp before you travel.
+  </p>
+
+  <p class="product-modal__share">
+    <a href={shareHref}>Open the full item page</a>
+    <span class="visually-hidden"> — {shareUrl}</span>
+  </p>
+
+  <Fragment slot="footer">
+    <Button type="button" variant="outline" modalClose>Close</Button>
+    <Button href={inquiryUrl} variant="whatsapp" external>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M12.04 2a9.9 9.9 0 0 0-8.48 15.02L2 22l5.1-1.53A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 0 1 6.83 12.43l-.2.3.65 2.4-2.47-.74-.29.17A8.1 8.1 0 1 1 12.04 3.8Zm-3.1 4.2c-.17 0-.45.06-.69.31-.24.25-.9.88-.9 2.14 0 1.26.92 2.48 1.05 2.65.13.17 1.8 2.88 4.45 3.92 2.2.87 2.65.7 3.13.65.48-.04 1.55-.63 1.77-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31-.26-.13-1.55-.76-1.79-.85-.24-.09-.42-.13-.6.13-.17.26-.68.85-.83 1.03-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.1-1.29-.78-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.44.09-.17.04-.33-.02-.46-.07-.13-.6-1.42-.82-1.94-.21-.5-.43-.44-.6-.45h-.5Z"
+        ></path>
+      </svg>
+      Ask on WhatsApp
+    </Button>
+  </Fragment>
+</Modal>
+
+<style>
+  .product-modal__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .product-modal__images {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  }
+
+  .product-modal__images.is-single {
+    grid-template-columns: 1fr;
+  }
+
+  .product-modal__image-link {
+    display: block;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-bg-glass);
+  }
+
+  .product-modal__images img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .product-modal__placeholder {
+    padding: var(--space-6);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-alt);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .product-modal__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .product-modal__old {
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .product-modal__amount {
+    color: var(--color-primary-dark);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .product-modal__description {
+    display: grid;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  .product-modal__note {
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-secondary);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-alt);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .product-modal__share {
+    font-size: var(--text-sm);
+  }
+</style>

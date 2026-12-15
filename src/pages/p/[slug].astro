@@ -1,0 +1,557 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import Section from '../../components/Section.astro';
+import Button from '../../components/Button.astro';
+import Badge from '../../components/Badge.astro';
+import { findPublicProductBySlug, firstImage, listMedia } from '../../lib/db';
+import { excerpt, mediaUrl, paragraphs } from '../../lib/media';
+import {
+  formatKes,
+  hasDiscount,
+  productInquiryMessage,
+  productSharePath,
+} from '../../lib/products';
+import { whatsappUrl } from '../../lib/site';
+
+const slug = Astro.params.slug;
+const product = slug ? await findPublicProductBySlug(slug) : null;
+
+if (!product) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('Cache-Control', 'no-store');
+} else {
+  // Public share page: short edge cache with stale-while-revalidate.
+  Astro.response.headers.set(
+    'Cache-Control',
+    'public, s-maxage=60, stale-while-revalidate=300',
+  );
+}
+
+const media = product ? await listMedia('product', product.id) : [];
+const cover = firstImage(media);
+const coverSrc = cover?.r2_key ? mediaUrl(cover.r2_key) : null;
+const images = media.filter((item) => item.kind === 'image' && item.r2_key);
+
+const siteOrigin = Astro.site ? Astro.site.origin : Astro.url.origin;
+const shareUrl = product
+  ? new URL(productSharePath(product.slug), siteOrigin).toString()
+  : '';
+const inquiryUrl = product
+  ? whatsappUrl(productInquiryMessage(product, shareUrl))
+  : '';
+
+// Crawlers do not run JavaScript, so the preview image is a stored 1200x630
+// JPEG generated at upload. Fall back to the main photo if it is missing.
+const ogSrc = product?.og_r2_key
+  ? mediaUrl(product.og_r2_key)
+  : coverSrc;
+const ogWidth = product?.og_r2_key ? 1200 : (cover?.width ?? 1200);
+const ogHeight = product?.og_r2_key ? 630 : (cover?.height ?? 900);
+const absoluteOgSrc = new URL(ogSrc ?? '/images/og-default.jpg', siteOrigin).toString();
+
+const descriptionParagraphs = product ? paragraphs(product.description) : [];
+const lede = descriptionParagraphs[0] ?? '';
+const bodyParagraphs = descriptionParagraphs.slice(1);
+const oldPrice =
+  product && hasDiscount(product) && product.old_price_kes !== null
+    ? formatKes(product.old_price_kes)
+    : null;
+
+const metaDescription = product
+  ? `${formatKes(product.price_kes)} — ${excerpt(product.description, 120)}`
+  : 'This item is not available. Browse the Wooden Nayls Enterprise catalog instead.';
+
+const productStructuredData = product
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: excerpt(product.description, 300),
+      image: absoluteOgSrc,
+      url: shareUrl,
+      category: product.category_name ?? undefined,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'KES',
+        price: product.price_kes,
+        availability: 'https://schema.org/InStock',
+        url: shareUrl,
+      },
+    }
+  : null;
+---
+
+<Layout
+  title={product ? product.name : 'Item not found'}
+  description={metaDescription}
+  canonical={product ? productSharePath(product.slug) : '/catalog/'}
+  image={ogSrc ?? undefined}
+  imageWidth={ogWidth}
+  imageHeight={ogHeight}
+  ogType="article"
+  noindex={!product}
+>
+  {
+    product && productStructuredData ? (
+      <>
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(productStructuredData).replace(/</g, '\\u003c')}
+        />
+
+        <Section tone="alt" spacing="lg">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol role="list">
+              <li>
+                <a href="/">Home</a>
+              </li>
+              <li>
+                <a href="/catalog/">Catalog</a>
+              </li>
+              <li aria-current="page">{product.name}</li>
+            </ol>
+          </nav>
+
+          <div class="product-hero">
+            <div class="product-hero__copy">
+              <div class="product-hero__badges">
+                {product.category_name ? <Badge tone="neutral">{product.category_name}</Badge> : null}
+                {product.is_sample ? <Badge tone="outline">Sample</Badge> : null}
+              </div>
+
+              <h1>{product.name}</h1>
+
+              <p class="product-hero__price">
+                {
+                  oldPrice && (
+                    <s class="product-hero__old">
+                      <span class="visually-hidden">Old price </span>
+                      {oldPrice}
+                    </s>
+                  )
+                }
+                <span class="product-hero__amount">{formatKes(product.price_kes)}</span>
+              </p>
+
+              {lede && <p class="product-hero__lede">{lede}</p>}
+
+              <div class="product-hero__actions">
+                <Button href={inquiryUrl} variant="whatsapp" size="lg" external>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M12.04 2a9.9 9.9 0 0 0-8.48 15.02L2 22l5.1-1.53A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 0 1 6.83 12.43l-.2.3.65 2.4-2.47-.74-.29.17A8.1 8.1 0 1 1 12.04 3.8Zm-3.1 4.2c-.17 0-.45.06-.69.31-.24.25-.9.88-.9 2.14 0 1.26.92 2.48 1.05 2.65.13.17 1.8 2.88 4.45 3.92 2.2.87 2.65.7 3.13.65.48-.04 1.55-.63 1.77-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31-.26-.13-1.55-.76-1.79-.85-.24-.09-.42-.13-.6.13-.17.26-.68.85-.83 1.03-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.1-1.29-.78-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.44.09-.17.04-.33-.02-.46-.07-.13-.6-1.42-.82-1.94-.21-.5-.43-.44-.6-.45h-.5Z"
+                    ></path>
+                  </svg>
+                  Ask about this item
+                </Button>
+                <Button href="/catalog/" variant="outline" size="lg">Back to catalog</Button>
+              </div>
+            </div>
+
+            {cover && coverSrc && (
+              <figure class="product-hero__figure">
+                <img
+                  src={coverSrc}
+                  width={cover.width ?? 1000}
+                  height={cover.height ?? 1000}
+                  alt={cover.alt}
+                  loading="eager"
+                  decoding="async"
+                />
+              </figure>
+            )}
+          </div>
+        </Section>
+
+        <Section>
+          <div class="product-layout">
+            <article class="product-body">
+              {bodyParagraphs.length > 0 && (
+                <>
+                  <h2>About this item</h2>
+                  {bodyParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+                </>
+              )}
+
+              {images.length > 1 && (
+                <section class="media" aria-labelledby="media-heading">
+                  <h2 id="media-heading">More photos</h2>
+                  <ul role="list" class="media-grid">
+                    {images.map((image) => (
+                      <li>
+                        <a
+                          class="media-grid__link"
+                          href={mediaUrl(image.r2_key ?? '')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open a larger version: ${image.alt}`}
+                        >
+                          <img
+                            src={mediaUrl(image.r2_key ?? '')}
+                            width={image.width ?? 1000}
+                            height={image.height ?? 1000}
+                            alt={image.alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </article>
+
+            <aside class="product-aside" aria-label="Item summary">
+              <div class="summary-card">
+                <h2>Item details</h2>
+                <dl class="summary-list">
+                  {product.category_name && (
+                    <>
+                      <dt>Category</dt>
+                      <dd>{product.category_name}</dd>
+                    </>
+                  )}
+                  <dt>Price</dt>
+                  <dd>{formatKes(product.price_kes)}</dd>
+                  {oldPrice && (
+                    <>
+                      <dt>Was</dt>
+                      <dd><s>{oldPrice}</s></dd>
+                    </>
+                  )}
+                  <dt>Availability</dt>
+                  <dd>Ask us to confirm current stock.</dd>
+                </dl>
+
+                <p class="summary-card__note">
+                  Prices are a guide and can change with stock and quantity. Send us a message and
+                  we will confirm the current price before you travel.
+                </p>
+
+                <div class="summary-card__actions">
+                  <Button href={inquiryUrl} variant="whatsapp" fullWidth external>
+                    Ask on WhatsApp
+                  </Button>
+                  <Button href="/contact/" variant="outline" fullWidth>Request a quote</Button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </Section>
+
+        <Section tone="alt" spacing="lg">
+          <div class="cta">
+            <div class="cta__copy">
+              <p class="eyebrow">Keep looking</p>
+              <h2>See what else we supply.</h2>
+              <p>
+                Browse the full catalog by category, or tell us what you need and we will check
+                stock for you.
+              </p>
+            </div>
+            <div class="cta__actions">
+              <Button href="/catalog/" variant="primary" size="lg">Full catalog</Button>
+              <Button href="/contact/" variant="outline" size="lg">Contact us</Button>
+            </div>
+          </div>
+        </Section>
+      </>
+    ) : (
+      <Section tone="alt" spacing="lg">
+        <div class="not-found">
+          <Badge tone="outline">404</Badge>
+          <h1>We can't find that item.</h1>
+          <p>
+            It may have been removed, or the link may be old. Browse the catalog instead, or
+            contact us and we will point you in the right direction.
+          </p>
+          <div class="not-found__actions">
+            <Button href="/catalog/" variant="primary">Back to catalog</Button>
+            <Button href="/contact/" variant="outline">Contact us</Button>
+          </div>
+        </div>
+      </Section>
+    )
+  }
+</Layout>
+
+<style>
+  .breadcrumb {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-sm);
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumb li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--color-border-strong);
+  }
+
+  .breadcrumb a {
+    color: var(--color-primary-dark);
+  }
+
+  .breadcrumb [aria-current='page'] {
+    color: var(--color-text-muted);
+  }
+
+  .product-hero {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .product-hero__copy {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .product-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .product-hero__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .product-hero__old {
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+
+  .product-hero__amount {
+    color: var(--color-primary-dark);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .product-hero__lede {
+    max-width: 42rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .product-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  .product-hero__figure {
+    margin: 0;
+  }
+
+  .product-hero__figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-glass);
+  }
+
+  .product-layout {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .product-body {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .product-body h2 {
+    font-size: var(--text-2xl);
+    margin-top: var(--space-2);
+  }
+
+  .product-body p {
+    max-width: 46rem;
+    color: var(--color-text-muted);
+  }
+
+  .media {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .media-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .media-grid__link {
+    display: block;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .media-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background-color: var(--color-bg-glass);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .summary-card {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-secondary);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-main);
+  }
+
+  .summary-card h2 {
+    font-size: var(--text-xl);
+  }
+
+  .summary-list {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .summary-list dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .summary-list dd {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-dark);
+    font-weight: 600;
+  }
+
+  .summary-list dd:last-of-type {
+    margin-bottom: 0;
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .summary-card__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .summary-card__actions {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .cta {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .cta__copy {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 40rem;
+  }
+
+  .cta__copy p:last-child {
+    color: var(--color-text-muted);
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .eyebrow {
+    color: var(--color-primary-dark);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .not-found {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-width: 38rem;
+  }
+
+  .not-found p {
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 900px) {
+    .product-hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-10);
+    }
+
+    .cta {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-8);
+    }
+
+    .cta__actions {
+      justify-content: flex-end;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .product-layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: var(--space-10);
+    }
+
+    .product-aside {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-4));
+    }
+  }
+</style>

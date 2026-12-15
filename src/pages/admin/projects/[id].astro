@@ -1,0 +1,234 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getProjectById, listMediaWithVariants } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import { utcToNairobiInput } from '../../../lib/time';
+
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id) || id <= 0) return Astro.redirect('/admin/projects/?error=Project+not+found.');
+
+const project = await getProjectById(id);
+if (!project) return Astro.redirect('/admin/projects/?error=Project+not+found.');
+
+const media = await listMediaWithVariants('project', project.id);
+const images = media.filter((m) => m.kind === 'image');
+const videos = media.filter((m) => m.kind === 'video' || m.kind === 'youtube');
+
+const statusLabels = {
+  draft: 'Draft',
+  scheduled: 'Scheduled',
+  published: 'Live on website',
+  archived: 'Archived',
+} as const;
+---
+<AdminLayout
+  title={`Edit: ${project.title}`}
+  heading="Edit project"
+  lede="Change the details, photos or videos, then choose what to do with this project."
+  backHref="/admin/projects/"
+  backLabel="Back to projects"
+>
+  <div class="admin-card" style="margin-bottom:1rem;">
+    <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+      <div>
+        <p style="margin:0; color:var(--color-text-muted); font-size:0.92rem;">Current status</p>
+        <div style="margin-top:0.35rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <span class={`admin-status admin-status--${project.publish_state}`}>{statusLabels[project.publish_state]}</span>
+          {project.publish_state === 'scheduled' && project.publish_at && (
+            <span style="color:var(--color-text-muted); font-size:0.92rem;">Shows on: <span data-nairobi-time={project.publish_at}></span> (Kenya time)</span>
+          )}
+        </div>
+      </div>
+      {project.publish_state === 'published' && (
+        <a class="admin-btn admin-btn--muted" href={`/projects/${project.slug}/`} target="_blank" rel="noopener noreferrer">View on website</a>
+      )}
+    </div>
+  </div>
+
+  <form id="project-form" class="admin-card admin-form" data-project-id={String(project.id)} novalidate>
+    <div class="admin-notice admin-notice--error" id="form-error" hidden><p id="form-error-text"></p></div>
+    <div class="admin-notice admin-notice--success" id="form-success" hidden><p id="form-success-text"></p></div>
+
+    <div class="admin-field" data-field="title">
+      <label class="admin-label" for="title">Project name *</label>
+      <p class="admin-help">A short name customers will understand.</p>
+      <input class="admin-input" id="title" name="title" type="text" required maxlength="120" value={project.title} autocomplete="off" />
+      <p class="admin-error" id="error-title" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="location">
+      <label class="admin-label" for="location">Location (optional)</label>
+      <p class="admin-help">Town or area, for example “Athi River”.</p>
+      <input class="admin-input" id="location" name="location" type="text" maxlength="120" value={project.location ?? ''} autocomplete="off" />
+      <p class="admin-error" id="error-location" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="progressStatus">
+      <label class="admin-label" for="progressStatus">Work status</label>
+      <p class="admin-help">Whether the work is planned, happening now, or finished.</p>
+      <select class="admin-select" id="progressStatus" name="progressStatus">
+        <option value="upcoming" selected={project.progress_status === 'upcoming'}>Upcoming (not started yet)</option>
+        <option value="in_progress" selected={project.progress_status === 'in_progress'}>In progress (work is happening)</option>
+        <option value="completed" selected={project.progress_status === 'completed'}>Completed (work is finished)</option>
+      </select>
+      <p class="admin-error" id="error-progressStatus" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="description">
+      <label class="admin-label" for="description">Description *</label>
+      <p class="admin-help">Describe the work in plain words. A few short paragraphs is fine.</p>
+      <textarea class="admin-textarea" id="description" name="description" required maxlength="8000">{project.description}</textarea>
+      <p class="admin-error" id="error-description" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="publishAt">
+      <label class="admin-label" for="publishAt">Schedule date and time (Kenya time)</label>
+      <p class="admin-help">Only needed if you press “Schedule”. Use Kenya time (Nairobi).</p>
+      <input class="admin-input" id="publishAt" name="publishAt" type="datetime-local" value={utcToNairobiInput(project.publish_at)} step="60" />
+      <p class="admin-error" id="error-publishAt" hidden></p>
+    </div>
+
+    <div class="admin-form-actions">
+      <button class="admin-btn admin-btn--primary admin-btn--full" type="submit" name="intent" value="publish" data-intent="publish">Publish now</button>
+      <button class="admin-btn admin-btn--secondary admin-btn--full" type="submit" name="intent" value="schedule" data-intent="schedule">Schedule</button>
+      <button class="admin-btn admin-btn--secondary admin-btn--full" type="submit" name="intent" value="draft" data-intent="draft">Save as draft</button>
+      <button class="admin-btn admin-btn--muted admin-btn--full" type="submit" name="intent" value="archive" data-intent="archive">Archive</button>
+    </div>
+    <p class="admin-help" id="form-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="admin-card" style="margin-top:1rem;">
+    <h2 class="admin-section-title">Photos</h2>
+    <p class="admin-help" style="margin-top:0.4rem;">Add photos of this project. The first photo is the main cover photo. Photos are made smaller on your phone before upload to save data.</p>
+
+    <div id="image-list" class="admin-media-list" style="margin-top:1rem;">
+      {images.length === 0 ? (
+        <p class="admin-help" id="no-images">No photos yet.</p>
+      ) : (
+        images.map((image, index) => (
+          <article class="admin-media-item" data-media-id={String(image.id)}>
+            <img class="admin-media-thumb" src={mediaUrl((image as any).thumb_r2_key ?? image.r2_key ?? '')} alt={image.alt} width="96" height="96" loading="lazy" />
+            <div class="admin-media-body">
+              {index === 0 && <p class="admin-media-cover">Main cover photo</p>}
+              <label class="admin-label" for={`alt-${image.id}`}>Photo description *</label>
+              <input class="admin-input" id={`alt-${image.id}`} data-alt-input type="text" maxlength="200" value={image.alt} />
+              <div class="admin-media-actions">
+                <button class="admin-btn admin-btn--muted" type="button" data-save-alt={String(image.id)}>Save description</button>
+                {index !== 0 && <button class="admin-btn admin-btn--muted" type="button" data-make-cover={String(image.id)}>Make main photo</button>}
+                <button class="admin-btn admin-btn--danger" type="button" data-delete-media={String(image.id)} data-media-kind="photo">Remove photo</button>
+              </div>
+              <p class="admin-help" data-media-status={String(image.id)} role="status" aria-live="polite"></p>
+            </div>
+          </article>
+        ))
+      )}
+    </div>
+
+    <hr class="admin-divider" style="margin:1rem 0;" />
+    <form id="photo-upload-form" class="admin-form" data-project-id={String(project.id)}>
+      <div class="admin-field">
+        <label class="admin-label" for="photo-file">Add a photo</label>
+        <p class="admin-help">Choose a JPG, PNG or WebP photo. It will be resized on this device before upload.</p>
+        <input class="admin-input" id="photo-file" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="photo-alt">Photo description *</label>
+        <p class="admin-help">Describe what is in the photo (helps people and search engines). Example: “White kitchen cabinets with a dark counter”.</p>
+        <input class="admin-input" id="photo-alt" name="alt" type="text" maxlength="200" placeholder="What is in this photo?" />
+      </div>
+      <div id="photo-preview-wrap" hidden>
+        <p class="admin-help">Preview:</p>
+        <img id="photo-preview" alt="Preview of the photo you selected" style="max-width:16rem; border-radius:10px; border:1px solid var(--color-border);" />
+      </div>
+      <button class="admin-btn admin-btn--primary" type="submit" id="photo-upload-btn">Upload photo</button>
+      <p class="admin-help" id="photo-upload-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="admin-card" style="margin-top:1rem;">
+    <h2 class="admin-section-title">Videos</h2>
+    <p class="admin-help" style="margin-top:0.4rem;">You can add a YouTube link, or upload a short MP4 video.</p>
+
+    <div id="video-list" style="margin-top:1rem; display:grid; gap:0.75rem;">
+      {videos.length === 0 ? (
+        <p class="admin-help" id="no-videos">No videos yet.</p>
+      ) : (
+        videos.map((video) => (
+          <article class="admin-media-item" data-media-id={String(video.id)}>
+            <div class="admin-media-thumb admin-media-thumb--video" aria-hidden="true">{video.kind === 'youtube' ? 'YouTube' : 'Video'}</div>
+            <div class="admin-media-body">
+              <p style="margin:0; font-weight:700;">{video.kind === 'youtube' ? 'YouTube video' : 'Uploaded video'}</p>
+              <p class="admin-help" style="word-break:break-word;">{video.kind === 'youtube' ? video.external_url : (video.r2_key ?? '')}</p>
+              <p class="admin-help"><strong>Description:</strong> {video.alt}</p>
+              <div class="admin-media-actions">
+                <button class="admin-btn admin-btn--danger" type="button" data-delete-media={String(video.id)} data-media-kind="video">Remove video</button>
+              </div>
+              <p class="admin-help" data-media-status={String(video.id)} role="status" aria-live="polite"></p>
+            </div>
+          </article>
+        ))
+      )}
+    </div>
+
+    <hr class="admin-divider" style="margin:1rem 0;" />
+    <form id="youtube-form" class="admin-form" data-project-id={String(project.id)}>
+      <h3 style="margin:0; font-size:1.05rem;">Add a YouTube link</h3>
+      <div class="admin-field">
+        <label class="admin-label" for="youtube-url">YouTube link *</label>
+        <input class="admin-input" id="youtube-url" name="url" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="youtube-alt">Video description *</label>
+        <input class="admin-input" id="youtube-alt" name="alt" type="text" maxlength="200" placeholder="What does this video show?" />
+      </div>
+      <button class="admin-btn admin-btn--secondary" type="submit">Add YouTube video</button>
+      <p class="admin-help" id="youtube-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <hr class="admin-divider" style="margin:1rem 0;" />
+    <form id="video-upload-form" class="admin-form" data-project-id={String(project.id)}>
+      <h3 style="margin:0; font-size:1.05rem;">Upload a video file</h3>
+      <p class="admin-help">MP4 video only. Keep it short. Maximum size: <strong id="video-max-mb">100</strong> MB. If a video is too large, use a YouTube link instead.</p>
+      <div class="admin-field">
+        <label class="admin-label" for="video-file">Video file (MP4) *</label>
+        <input class="admin-input" id="video-file" name="video" type="file" accept="video/mp4" />
+      </div>
+      <div class="admin-field">
+        <label class="admin-label" for="video-alt">Video description *</label>
+        <input class="admin-input" id="video-alt" name="alt" type="text" maxlength="200" placeholder="What does this video show?" />
+      </div>
+      <button class="admin-btn admin-btn--secondary" type="submit" id="video-upload-btn">Upload video</button>
+      <p class="admin-help" id="video-upload-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  {project.publish_state === 'draft' ? (
+    <div class="admin-danger" style="margin-top:1rem;">
+      <h2 class="admin-section-title">Delete this draft</h2>
+      <p>This removes the draft project. This cannot be undone. Published, scheduled and archived projects cannot be deleted (you can archive them instead).</p>
+      <button class="admin-btn admin-btn--danger" type="button" id="delete-project-btn" data-project-id={String(project.id)}>Delete this draft</button>
+      <p class="admin-help" id="delete-project-status" role="status" aria-live="polite"></p>
+    </div>
+  ) : (
+    <div class="admin-card" style="margin-top:1rem;">
+      <h2 class="admin-section-title">Delete</h2>
+      <p class="admin-help" style="margin-top:0.4rem;">Only draft projects can be deleted. To hide this project from the website, use <strong>Archive</strong>.</p>
+    </div>
+  )}
+
+  <style>
+    .admin-media-list { display: grid; gap: 1rem; }
+    .admin-media-item { display: grid; gap: 0.9rem; padding: 0.9rem; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-alt); }
+    @media (min-width: 720px) { .admin-media-item { grid-template-columns: 6rem 1fr; align-items: start; } }
+    .admin-media-thumb { width: 6rem; height: 6rem; object-fit: cover; border-radius: 10px; background: var(--color-bg-glass); display: block; }
+    .admin-media-thumb--video { display: grid; place-items: center; color: var(--color-primary-dark); font-weight: 700; font-size: 0.85rem; }
+    .admin-media-body { display: grid; gap: 0.5rem; }
+    .admin-media-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.25rem; }
+    .admin-media-cover { margin: 0; font-size: 0.85rem; font-weight: 800; color: var(--color-primary-dark); }
+  </style>
+
+  <script>
+    import { initProjectEditPage } from '../../../scripts/admin/project-form';
+    initProjectEditPage();
+  </script>
+</AdminLayout>

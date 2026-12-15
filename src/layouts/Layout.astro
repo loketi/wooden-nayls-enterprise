@@ -1,0 +1,116 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingContact from '../components/FloatingContact.astro';
+import ModalRuntime from '../components/ModalRuntime.astro';
+import { MAP_URL, SERVICES, SITE } from '../lib/site';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  /** Page title without the site name. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Keep placeholder and preview pages out of search engines. */
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  /** Absolute URL, or a path relative to the site origin. */
+  image?: string;
+  /** Pixel size of the Open Graph image for link previews. */
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Absolute URL, or a path relative to the site origin. */
+  canonical?: string;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description = SITE.description,
+  noindex = false,
+  ogType = 'website',
+  image,
+  imageWidth = 1200,
+  imageHeight = 630,
+  canonical,
+  bodyClass,
+} = Astro.props;
+
+const pageTitle = title
+  ? `${title} — ${SITE.name}`
+  : `${SITE.name} — Carpentry, fabrication and supplies`;
+
+const siteOrigin = Astro.site ? Astro.site.origin : Astro.url.origin;
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, siteOrigin).toString();
+const ogImageUrl = new URL(image ?? '/images/og-default.jpg', siteOrigin).toString();
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${siteOrigin}/#business`,
+  name: SITE.name,
+  description: SITE.description,
+  url: `${siteOrigin}/`,
+  image: ogImageUrl,
+  telephone: SITE.phone.href.replace('tel:', ''),
+  email: SITE.email,
+  founder: {
+    '@type': 'Person',
+    name: SITE.proprietor,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.address.line1,
+    addressLocality: 'Athi River',
+    addressRegion: 'Machakos',
+    addressCountry: 'KE',
+  },
+  hasMap: MAP_URL,
+  areaServed: ['Athi River', 'Machakos', 'Kenya'],
+  knowsAbout: SERVICES.map((service) => service.name),
+  currenciesAccepted: 'KES',
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#097BB5" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(imageWidth)} />
+    <meta property="og:image:height" content={String(imageHeight)} />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.description}`} />
+    <meta property="og:locale" content="en_KE" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main" class="site-main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <FloatingContact />
+    <ModalRuntime />
+  </body>
+</html>

@@ -1,0 +1,68 @@
+---
+interface Props {
+  as?: 'div' | 'article' | 'li';
+  /** Show the bright-blue accent rule along the top edge. */
+  accent?: boolean;
+  /** Add hover elevation (use only for clickable cards). */
+  interactive?: boolean;
+  class?: string;
+}
+
+const { as: Tag = 'div', accent = false, interactive = false, class: className } = Astro.props;
+---
+
+<Tag class:list={['card', accent && 'card--accent', interactive && 'card--interactive', className]}>
+  <slot name="media" />
+  <div class="card__body">
+    <slot />
+  </div>
+  {
+    Astro.slots.has('footer') && (
+      <div class="card__footer">
+        <slot name="footer" />
+      </div>
+    )
+  }
+</Tag>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--color-bg-main);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .card--accent {
+    border-top: 4px solid var(--color-secondary);
+  }
+
+  .card--interactive {
+    transition:
+      transform var(--transition-base),
+      box-shadow var(--transition-base),
+      border-color var(--transition-base);
+  }
+
+  .card--interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .card__body {
+    flex: 1 1 auto;
+    padding: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .card__footer {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-bg-alt);
+  }
+</style>

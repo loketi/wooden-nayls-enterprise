@@ -1,0 +1,177 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary' | 'outline' | 'ghost' | 'whatsapp' | 'inverse';
+  size?: 'sm' | 'md' | 'lg';
+  fullWidth?: boolean;
+  external?: boolean;
+  ariaLabel?: string;
+  id?: string;
+  disabled?: boolean;
+  /** Opens the native dialog with this id (see Modal.astro). */
+  modalOpen?: string;
+  /** Closes the nearest ancestor dialog. */
+  modalClose?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  size = 'md',
+  fullWidth = false,
+  external = false,
+  ariaLabel,
+  id,
+  disabled = false,
+  modalOpen,
+  modalClose = false,
+  class: className,
+} = Astro.props;
+
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, fullWidth && 'btn--full', className];
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class:list={classes}
+      id={id}
+      aria-label={ariaLabel}
+      data-modal-open={modalOpen}
+      data-modal-close={modalClose ? 'true' : undefined}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={type}
+      class:list={classes}
+      id={id}
+      aria-label={ariaLabel}
+      data-modal-open={modalOpen}
+      data-modal-close={modalClose ? 'true' : undefined}
+      disabled={disabled}
+    >
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-5);
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .btn--sm {
+    min-height: 2.25rem;
+    padding: var(--space-1) var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .btn--lg {
+    min-height: 3.25rem;
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--text-lg);
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  .btn--primary {
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+  }
+
+  .btn--primary:hover {
+    background-color: var(--color-primary-dark);
+    color: var(--color-text-light);
+  }
+
+  .btn--outline {
+    background-color: transparent;
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+  }
+
+  .btn--outline:hover {
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+  }
+
+  .btn--ghost {
+    background-color: transparent;
+    color: var(--color-primary-dark);
+  }
+
+  .btn--ghost:hover {
+    background-color: var(--color-bg-alt);
+  }
+
+  .btn--whatsapp {
+    background-color: var(--color-whatsapp);
+    color: var(--color-text-dark);
+  }
+
+  .btn--whatsapp:hover {
+    background-color: var(--color-whatsapp);
+    color: var(--color-text-dark);
+    filter: brightness(0.94);
+  }
+
+  .btn--inverse {
+    background-color: transparent;
+    border-color: var(--color-text-light);
+    color: var(--color-text-light);
+  }
+
+  .btn--inverse:hover {
+    background-color: var(--color-text-light);
+    color: var(--color-primary-dark);
+  }
+
+  .btn:disabled {
+    background-color: var(--color-bg-glass);
+    border-color: transparent;
+    color: var(--color-text-muted);
+    transform: none;
+  }
+</style>

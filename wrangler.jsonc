@@ -1,0 +1,87 @@
+{
+  // Cloudflare Worker configuration. Astro builds the Worker entrypoint with the
+  // Cloudflare Vite plugin; Wrangler uploads it.
+  // Bindings and vars are non-inheritable, so each environment declares its own.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wooden-nayls-enterprise",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "env": {
+    "demo": {
+      "name": "wooden-nayls-demo",
+      "main": "@astrojs/cloudflare/entrypoints/server",
+      "compatibility_date": "2026-12-12",
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+      },
+      "observability": {
+        "enabled": true,
+      },
+      "workers_dev": true,
+      "vars": {
+        "APP_ENV": "demo",
+        // Replace YOUR-SUBDOMAIN after the first deploy.
+        "SITE_URL": "https://wooden-nayls-demo.YOUR-SUBDOMAIN.workers.dev",
+        "WHATSAPP_NUMBER": "254737786390",
+      },
+      // Replace database_id with the real D1 id from `wrangler d1 create`.
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "wooden-nayls-demo",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations",
+        },
+      ],
+      // The bucket must already exist: `wrangler r2 bucket create <name>`.
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "wooden-nayls-media-demo",
+        },
+      ],
+    },
+    "production": {
+      "name": "wooden-nayls",
+      "main": "@astrojs/cloudflare/entrypoints/server",
+      "compatibility_date": "2026-12-12",
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+      },
+      "observability": {
+        "enabled": true,
+      },
+      // SECURITY (AGENTS.md rule 2): disable workers.dev after the custom domain is
+      // attached and Access protects /admin/* + /api/admin/*. Keep false for production.
+      "workers_dev": false,
+      "vars": {
+        "APP_ENV": "production",
+        "SITE_URL": "https://woodennayls.co.ke",
+        "WHATSAPP_NUMBER": "254737786390",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "wooden-nayls-production",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "wooden-nayls-media-production",
+        },
+      ],
+    },
+  },
+}

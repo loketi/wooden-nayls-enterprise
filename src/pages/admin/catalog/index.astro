@@ -1,0 +1,94 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { listAdminProducts, listCategories } from '../../../lib/db';
+import { mediaUrl } from '../../../lib/media';
+import { formatNairobi } from '../../../lib/time';
+import { formatKes } from '../../../lib/products';
+
+const products = await listAdminProducts();
+const categories = await listCategories();
+const created = Astro.url.searchParams.get('created') === '1';
+const saved = Astro.url.searchParams.get('saved') === '1';
+const deleted = Astro.url.searchParams.get('deleted') === '1';
+const catSaved = Astro.url.searchParams.get('cat') === '1';
+const error = Astro.url.searchParams.get('error') ?? '';
+
+const statusLabels = { draft: 'Draft', scheduled: 'Scheduled', published: 'Live on website', archived: 'Archived' } as const;
+function statusClass(state: keyof typeof statusLabels) { return `admin-status admin-status--${state}`; }
+---
+<AdminLayout
+  title="Catalog"
+  heading="Catalog"
+  lede="Add and manage the items you sell or supply. You can save a draft, publish now, or schedule it for later."
+  backHref="/admin/"
+  backLabel="Back to dashboard"
+>
+  {created && <div class="admin-notice admin-notice--success"><p>Product saved.</p></div>}
+  {saved && <div class="admin-notice admin-notice--success"><p>Changes saved.</p></div>}
+  {deleted && <div class="admin-notice admin-notice--success"><p>The draft product was deleted.</p></div>}
+  {catSaved && <div class="admin-notice admin-notice--success"><p>Category saved.</p></div>}
+  {error && <div class="admin-notice admin-notice--error"><p>{error}</p></div>}
+
+  <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+    <a class="admin-btn admin-btn--primary" href="/admin/catalog/new/">+ Add a new product</a>
+  </div>
+
+  <div class="admin-card" style="margin-bottom:1rem;">
+    <h2 class="admin-section-title">Categories</h2>
+    <p class="admin-help" style="margin-top:0.4rem;">Categories help customers filter the catalog. Add one if you need it.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem;">
+      {categories.length === 0 ? <p class="admin-help">No categories yet.</p> : categories.map((c) => <span class="admin-count">{c.name}</span>)}
+    </div>
+    <form id="category-form" style="margin-top:0.9rem; display:grid; gap:0.6rem; max-width:28rem;">
+      <label class="admin-label" for="category-name">Add a category</label>
+      <input class="admin-input" id="category-name" name="name" type="text" maxlength="80" placeholder="For example: Tiles and sanitary ware" />
+      <button class="admin-btn admin-btn--secondary" type="submit">Add category</button>
+      <p class="admin-help" id="category-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  {products.length === 0 ? (
+    <div class="admin-empty">
+      <p>You have not added any products yet.</p>
+      <a class="admin-btn admin-btn--primary" href="/admin/catalog/new/">Add your first product</a>
+    </div>
+  ) : (
+    <div class="admin-list" aria-label="Products list">
+      {products.map((product) => {
+        const thumb = product.main_thumb_r2_key ?? product.main_r2_key;
+        return (
+          <article class="admin-item">
+            {thumb ? (
+              <img class="admin-item__thumb" src={mediaUrl(thumb)} alt={product.main_alt ?? ''} width="88" height="88" loading="lazy" />
+            ) : (
+              <div class="admin-item__thumb admin-item__thumb--empty" aria-hidden="true">No photo</div>
+            )}
+            <div>
+              <h2 class="admin-item__title">{product.name}</h2>
+              <p class="admin-item__meta">
+                {product.category_name ? `${product.category_name} · ` : 'No category · '}
+                {formatKes(product.price_kes)}
+                {product.old_price_kes && product.old_price_kes > product.price_kes ? ` (was ${formatKes(product.old_price_kes)})` : ''}
+                {' · '}{product.image_count} photo{product.image_count === 1 ? '' : 's'}
+              </p>
+              <div class="admin-item__badges">
+                <span class={statusClass(product.publish_state)}>{statusLabels[product.publish_state]}</span>
+                {product.publish_state === 'scheduled' && product.publish_at && (
+                  <span class="admin-item__meta">Shows on: {formatNairobi(product.publish_at)} (Kenya time)</span>
+                )}
+              </div>
+            </div>
+            <div class="admin-item__actions">
+              <a class="admin-btn admin-btn--secondary" href={`/admin/catalog/${product.id}/`}>Edit</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  )}
+
+  <script>
+    import { initCategoryForm } from '../../../scripts/admin/product-form';
+    initCategoryForm();
+  </script>
+</AdminLayout>

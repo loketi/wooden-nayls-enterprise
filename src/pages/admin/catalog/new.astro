@@ -1,0 +1,76 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { listCategories } from '../../../lib/db';
+
+const categories = await listCategories();
+---
+<AdminLayout
+  title="Add a product"
+  heading="Add a product"
+  lede="Fill in the details below. You can save it as a draft and come back later."
+  backHref="/admin/catalog/"
+  backLabel="Back to catalog"
+>
+  <form id="product-form" class="admin-card admin-form" novalidate>
+    <div class="admin-notice admin-notice--error" id="form-error" hidden><p id="form-error-text"></p></div>
+
+    <div class="admin-field" data-field="name">
+      <label class="admin-label" for="name">Product name *</label>
+      <p class="admin-help">A clear name customers will recognise.</p>
+      <input class="admin-input" id="name" name="name" type="text" required maxlength="120" autocomplete="off" />
+      <p class="admin-error" id="error-name" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="categoryId">
+      <label class="admin-label" for="categoryId">Category</label>
+      <p class="admin-help">Pick the group this item belongs to (optional).</p>
+      <select class="admin-select" id="categoryId" name="categoryId">
+        <option value="">No category</option>
+        {categories.map((c) => <option value={String(c.id)}>{c.name}</option>)}
+      </select>
+      <p class="admin-error" id="error-categoryId" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="priceKes">
+      <label class="admin-label" for="priceKes">Price (KES) *</label>
+      <p class="admin-help">The current price in Kenyan shillings (whole number).</p>
+      <input class="admin-input" id="priceKes" name="priceKes" type="number" min="0" step="1" required inputmode="numeric" />
+      <p class="admin-error" id="error-priceKes" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="oldPriceKes">
+      <label class="admin-label" for="oldPriceKes">Old price (KES, optional)</label>
+      <p class="admin-help">Only fill this if the item is reduced. It must be higher than the current price.</p>
+      <input class="admin-input" id="oldPriceKes" name="oldPriceKes" type="number" min="0" step="1" inputmode="numeric" />
+      <p class="admin-error" id="error-oldPriceKes" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="description">
+      <label class="admin-label" for="description">Description *</label>
+      <p class="admin-help">Describe the item in plain words. You can write a few short paragraphs.</p>
+      <textarea class="admin-textarea" id="description" name="description" required maxlength="8000"></textarea>
+      <p class="admin-error" id="error-description" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="publishAt">
+      <label class="admin-label" for="publishAt">Schedule date and time (Kenya time)</label>
+      <p class="admin-help">Only needed if you press “Schedule”. Use Kenya time (Nairobi).</p>
+      <input class="admin-input" id="publishAt" name="publishAt" type="datetime-local" step="60" />
+      <p class="admin-error" id="error-publishAt" hidden></p>
+    </div>
+
+    <div class="admin-form-actions">
+      <button class="admin-btn admin-btn--primary admin-btn--full" type="submit" name="intent" value="draft" data-intent="draft">Save as draft</button>
+      <button class="admin-btn admin-btn--secondary admin-btn--full" type="submit" name="intent" value="publish" data-intent="publish">Publish now</button>
+      <button class="admin-btn admin-btn--secondary admin-btn--full" type="submit" name="intent" value="schedule" data-intent="schedule">Schedule</button>
+      <button class="admin-btn admin-btn--muted admin-btn--full" type="submit" name="intent" value="archive" data-intent="archive">Archive</button>
+    </div>
+
+    <p class="admin-help" id="form-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <script>
+    import { initProductCreateForm } from '../../../scripts/admin/product-form';
+    initProductCreateForm();
+  </script>
+</AdminLayout>

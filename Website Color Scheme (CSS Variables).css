@@ -1,0 +1,16 @@
+:root {
+  /* Brand Colors */
+  --color-primary: #097BB5;        /* Headers, navigation bar, primary buttons, footer */
+  --color-primary-dark: #065B87;   /* Hover states for buttons and links */
+  --color-secondary: #2CA8E0;      /* Highlights, accents, icons, subtle borders */
+  
+  /* Backgrounds */
+  --color-bg-main: #FFFFFF;        /* Main page background */
+  --color-bg-alt: #F4F8FA;         /* Soft blue-tinted gray for alternating sections */
+  --color-bg-glass: #E6ECEF;       /* Card backgrounds or subtle dividers */
+
+  /* Typography */
+  --color-text-dark: #1A1A1A;      /* Headings and body text on light backgrounds */
+  --color-text-muted: #52606D;     /* Subtitles, captions, secondary info */
+  --color-text-light: #FFFFFF;     /* Text on #097BB5 blue backgrounds */
+}

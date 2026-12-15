@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import Badge from '../components/Badge.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Layout title={title} description={description} noindex>
+  <Section tone="alt" spacing="lg">
+    <div class="placeholder">
+      <Badge tone="outline">Page in progress</Badge>
+      <h1>{title}</h1>
+      <p class="placeholder__lede">{description}</p>
+      <p class="placeholder__note">
+        This page is being built in a later phase. The header, footer, navigation and contact
+        buttons are ready to use.
+      </p>
+      <div class="placeholder__actions">
+        <Button href="/" variant="primary">Back to home</Button>
+        <Button href="/contact/" variant="outline">Contact us</Button>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  .placeholder {
+    max-width: 40rem;
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .placeholder h1 {
+    margin-top: var(--space-2);
+  }
+
+  .placeholder__lede {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .placeholder__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+</style>

@@ -1,0 +1,419 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import Button from '../components/Button.astro';
+import Badge from '../components/Badge.astro';
+import { SITE, whatsappUrl } from '../lib/site';
+
+const values = [
+  {
+    title: 'Do it properly',
+    body: 'We would rather take the extra hour than hide a bad joint or a shortcut.',
+  },
+  {
+    title: 'Keep our word',
+    body: 'Clear quotes, sensible timelines and a call if anything changes.',
+  },
+  {
+    title: 'Mind the detail',
+    body: 'The last five percent — the alignment, the edges, the clean-up — is what people notice.',
+  },
+  {
+    title: 'Build it to last',
+    body: 'Steel is only as good as its fixing and finish. We build for daily use, not for the photo.',
+  },
+];
+
+const steps = [
+  {
+    title: 'We listen',
+    body: 'Tell us what you need and what you have to work with. A photo and a rough size are a good start.',
+  },
+  {
+    title: 'We measure and quote',
+    body: 'We check the space, explain the options and put the price in plain language.',
+  },
+  {
+    title: 'We make and fit',
+    body: 'The work is made in our workshop and fitted by the same team, so nothing gets lost between trades.',
+  },
+  {
+    title: 'We finish and check',
+    body: 'We walk through the job together and put right anything that is not right before we call it done.',
+  },
+];
+
+const aboutMessage =
+  'Hello Wooden Nayls Enterprise, I would like to talk about a project. Here is what I have in mind: ';
+---
+
+<Layout
+  title="About us"
+  description="Wooden Nayls Enterprise is a carpentry, fabrication and supplies workshop in Athi River, led by proprietor Vijay K. Bhudia. Meet the business and how we work."
+>
+  <Section tone="alt" spacing="lg">
+    <div class="page-intro">
+      <p><Badge tone="outline">About us</Badge></p>
+      <h1>A local workshop with the owner's name on the work.</h1>
+      <p class="page-intro__lede">
+        Wooden Nayls Enterprise is a carpentry, fabrication and supplies business in Athi River.
+        We work with homeowners, businesses and contractors who want the job done properly,
+        without having to chase three different trades.
+      </p>
+      <div class="page-intro__actions">
+        <Button href="/contact/" variant="primary" size="lg">Talk to us</Button>
+        <Button href={whatsappUrl(aboutMessage)} variant="whatsapp" size="lg" external>
+          WhatsApp us
+        </Button>
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="Our story" title="Built around one simple idea.">
+    <div class="story">
+      <div class="story__copy">
+        <p>
+          Wooden Nayls Enterprise is based opposite Top Tank in Athi River, Machakos. From here we
+          serve homes and businesses in Athi River and the surrounding areas.
+        </p>
+        <p>
+          The business brings carpentry, metal and glass fabrication, interior finishing and
+          supplies together in one place. That means fewer people to coordinate and one team that
+          can answer for the whole job. We can make the joinery, fabricate the windows, gates and
+          partitions, finish the ceiling and supply the fittings.
+        </p>
+        <p>
+          We are just as happy with a single wardrobe as we are with a shop fit-out. What stays the
+          same is the way we work: measure carefully, use the right materials, keep the lines clean
+          and finish what we start.
+        </p>
+      </div>
+
+      <aside class="facts" aria-labelledby="facts-title">
+        <h3 id="facts-title">At a glance</h3>
+        <dl class="facts__list">
+          <div class="facts__row">
+            <dt>Based in</dt>
+            <dd>{SITE.address.line1}, {SITE.address.line2}</dd>
+          </div>
+          <div class="facts__row">
+            <dt>Proprietor</dt>
+            <dd>{SITE.proprietor}</dd>
+          </div>
+          <div class="facts__row">
+            <dt>Works with</dt>
+            <dd>Homes, shops, offices and contractors</dd>
+          </div>
+          <div class="facts__row">
+            <dt>Services</dt>
+            <dd>Carpentry and joinery, metal and glass, interiors, supplies</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </Section>
+
+  <Section eyebrow="What we stand for" title="The things we will not rush." tone="alt">
+    <div class="values">
+      {
+        values.map((value) => (
+          <Card accent>
+            <h3>{value.title}</h3>
+            <p>{value.body}</p>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section eyebrow="How we work" title="From first call to final check.">
+    <ol role="list" class="steps">
+      {
+        steps.map((step, index) => (
+          <li class="steps__item">
+            <span class="steps__number" aria-hidden="true">{index + 1}</span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section tone="alt">
+    <figure class="owner-note">
+      <div class="owner-note__body">
+        <p class="eyebrow">A word from the owner</p>
+        <h2>You will know who is answering for the work.</h2>
+        <blockquote>
+          <p>
+            I am Vijay K. Bhudia, the proprietor of Wooden Nayls Enterprise. When we hand over a
+            job, I want you to feel the same confidence I do: the measurements are right, the
+            finish is clean, and it will still look good years from now.
+          </p>
+          <p>
+            If something is not clear, ask. We would rather explain it properly at the start than
+            come back and fix it later.
+          </p>
+        </blockquote>
+      </div>
+      <figcaption class="owner-note__signature">
+        <span class="owner-note__name">{SITE.proprietor}</span>
+        <span class="owner-note__role">Proprietor, {SITE.name}</span>
+      </figcaption>
+    </figure>
+  </Section>
+
+  <Section tone="primary" spacing="lg">
+    <div class="cta">
+      <div class="cta__copy">
+        <p class="cta__eyebrow">Come and see us</p>
+        <h2>Bring a drawing, a photo or just an idea.</h2>
+        <p>
+          We will talk it through, look at the space if needed, and tell you what is possible.
+          There is no charge for a conversation.
+        </p>
+      </div>
+      <div class="cta__actions">
+        <Button href="/contact/" variant="inverse" size="lg">Contact us</Button>
+        <Button href={whatsappUrl(aboutMessage)} variant="whatsapp" size="lg" external>
+          WhatsApp us
+        </Button>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  .page-intro {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-width: 46rem;
+  }
+
+  .page-intro__lede {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .page-intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  .story {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .story__copy {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 42rem;
+    color: var(--color-text-muted);
+  }
+
+  .story__copy p:first-child {
+    color: var(--color-text-dark);
+    font-weight: 600;
+  }
+
+  .facts {
+    padding: var(--space-5);
+    background-color: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-secondary);
+    border-radius: var(--radius-lg);
+  }
+
+  .facts h3 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-4);
+  }
+
+  .facts__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .facts__row {
+    display: grid;
+    gap: 0.15rem;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .facts__row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .facts dt {
+    color: var(--color-primary-dark);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .values {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .values h3 {
+    font-size: var(--text-lg);
+  }
+
+  .values p {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .steps__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .steps__number {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+    font-weight: 700;
+  }
+
+  .steps__item h3 {
+    font-size: var(--text-lg);
+  }
+
+  .steps__item p {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .owner-note {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: var(--space-6);
+    background-color: var(--color-bg-main);
+    border: 1px solid var(--color-border);
+    border-left: 6px solid var(--color-secondary);
+    border-radius: var(--radius-lg);
+  }
+
+  .owner-note__body {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .owner-note blockquote {
+    display: grid;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .owner-note blockquote p:first-child {
+    color: var(--color-text-dark);
+  }
+
+  .owner-note__signature {
+    display: grid;
+    gap: 0.1rem;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .owner-note__name {
+    font-weight: 700;
+  }
+
+  .owner-note__role {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .eyebrow {
+    color: var(--color-primary-dark);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .cta {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .cta__copy {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 40rem;
+  }
+
+  .cta__eyebrow {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 900px) {
+    .story {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: var(--space-10);
+    }
+
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4) var(--space-6);
+    }
+
+    .cta {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-8);
+    }
+
+    .cta__actions {
+      justify-content: flex-end;
+    }
+  }
+</style>

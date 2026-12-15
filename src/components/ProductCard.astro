@@ -1,0 +1,216 @@
+---
+import Badge from './Badge.astro';
+import Button from './Button.astro';
+import Card from './Card.astro';
+import { firstImage } from '../lib/db';
+import type { MediaRow, ProductWithCategoryRow } from '../lib/db';
+import { excerpt, mediaUrl } from '../lib/media';
+import { formatKes, hasDiscount } from '../lib/products';
+
+interface Props {
+  product: ProductWithCategoryRow;
+  /** All media rows for this product; the first image is the main image. */
+  media: MediaRow[];
+  /** Public share page, used when JavaScript is off. */
+  shareHref: string;
+  /** Dialog id opened by the card's view controls. */
+  modalId: string;
+}
+
+const { product, media, shareHref, modalId } = Astro.props;
+
+const cover = firstImage(media);
+const coverSrc = cover?.r2_key ? mediaUrl(cover.r2_key) : null;
+const summary = excerpt(product.description, 120);
+const oldPrice =
+  hasDiscount(product) && product.old_price_kes !== null
+    ? formatKes(product.old_price_kes)
+    : null;
+---
+
+<Card as="article" accent interactive class="product-card">
+  <a
+    class="product-card__media"
+    slot="media"
+    href={shareHref}
+    data-modal-open={modalId}
+    aria-haspopup="dialog"
+    aria-label={`Click to view: ${product.name}`}
+  >
+    {
+      cover && coverSrc ? (
+        <img
+          src={coverSrc}
+          width={cover.width ?? 1000}
+          height={cover.height ?? 1000}
+          alt={cover.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span class="product-card__placeholder">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="9" cy="9" r="2"></circle>
+            <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path>
+          </svg>
+          <span>Photo coming soon</span>
+        </span>
+      )
+    }
+    <span class="product-card__view">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      Click to view
+    </span>
+  </a>
+
+  <div class="product-card__badges">
+    {product.category_name ? <Badge tone="neutral">{product.category_name}</Badge> : null}
+    {product.is_sample ? <Badge tone="outline">Sample</Badge> : null}
+  </div>
+
+  <h3 class="product-card__title">{product.name}</h3>
+
+  <p class="product-card__summary">{summary}</p>
+
+  <p class="product-card__price">
+    {
+      oldPrice && (
+        <s class="product-card__old">
+          <span class="visually-hidden">Old price </span>
+          {oldPrice}
+        </s>
+      )
+    }
+    <span class="product-card__amount">{formatKes(product.price_kes)}</span>
+  </p>
+
+  <Fragment slot="footer">
+    <Button
+      href={shareHref}
+      modalOpen={modalId}
+      variant="outline"
+      fullWidth
+      ariaLabel={`Click to view: ${product.name}`}
+    >
+      Click to view
+    </Button>
+  </Fragment>
+</Card>
+
+<style>
+  .product-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    background-color: var(--color-bg-glass);
+    overflow: hidden;
+  }
+
+  .product-card__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-card__placeholder {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    height: 100%;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .product-card__view {
+    position: absolute;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-main);
+    color: var(--color-primary-dark);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .product-card__media:hover .product-card__view {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-light);
+  }
+
+  .product-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .product-card__title {
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+  }
+
+  .product-card__summary {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .product-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+
+  .product-card__old {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .product-card__amount {
+    color: var(--color-primary-dark);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+</style>

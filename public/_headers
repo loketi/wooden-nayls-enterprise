@@ -1,0 +1,15 @@
+# Public static asset headers.
+#
+# Astro merges this file with the immutable /_astro/* rule it generates.
+# Gallery filenames are stable, so cache them for a week instead of a year;
+# replacing a video then reaches visitors within seven days without a rename.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Permitted-Cross-Domain-Policies: none
+  Cross-Origin-Opener-Policy: same-origin
+
+/videos/*
+  Cache-Control: public, max-age=604800

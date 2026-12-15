@@ -1,0 +1,77 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+
+const defaults = {
+  title: '',
+  description: '',
+  location: '',
+  progressStatus: 'completed',
+  publishAt: '',
+};
+---
+<AdminLayout
+  title="Add a project"
+  heading="Add a project"
+  lede="Fill in the details below. You can save it as a draft and come back later."
+  backHref="/admin/projects/"
+  backLabel="Back to projects"
+>
+  <form id="project-form" class="admin-card admin-form" novalidate>
+    <div class="admin-notice admin-notice--error" id="form-error" hidden>
+      <p id="form-error-text"></p>
+    </div>
+
+    <div class="admin-field" data-field="title">
+      <label class="admin-label" for="title">Project name *</label>
+      <p class="admin-help">A short name customers will understand, for example “Kitchen cabinets in Athi River”.</p>
+      <input class="admin-input" id="title" name="title" type="text" required maxlength="120" value={defaults.title} autocomplete="off" />
+      <p class="admin-error" id="error-title" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="location">
+      <label class="admin-label" for="location">Location (optional)</label>
+      <p class="admin-help">Town or area, for example “Athi River” or “Kitengela”.</p>
+      <input class="admin-input" id="location" name="location" type="text" maxlength="120" value={defaults.location} autocomplete="off" />
+      <p class="admin-error" id="error-location" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="progressStatus">
+      <label class="admin-label" for="progressStatus">Work status</label>
+      <p class="admin-help">This tells people whether the work is planned, happening now, or finished.</p>
+      <select class="admin-select" id="progressStatus" name="progressStatus">
+        <option value="upcoming" selected={defaults.progressStatus === 'upcoming'}>Upcoming (not started yet)</option>
+        <option value="in_progress" selected={defaults.progressStatus === 'in_progress'}>In progress (work is happening)</option>
+        <option value="completed" selected={defaults.progressStatus === 'completed'}>Completed (work is finished)</option>
+      </select>
+      <p class="admin-error" id="error-progressStatus" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="description">
+      <label class="admin-label" for="description">Description *</label>
+      <p class="admin-help">Describe the work in plain words. You can write a few short paragraphs.</p>
+      <textarea class="admin-textarea" id="description" name="description" required maxlength="8000">{defaults.description}</textarea>
+      <p class="admin-error" id="error-description" hidden></p>
+    </div>
+
+    <div class="admin-field" data-field="publishAt">
+      <label class="admin-label" for="publishAt">Schedule date and time (Kenya time)</label>
+      <p class="admin-help">Only needed if you press “Schedule”. Use Kenya time (Nairobi).</p>
+      <input class="admin-input" id="publishAt" name="publishAt" type="datetime-local" value={defaults.publishAt} step="60" />
+      <p class="admin-error" id="error-publishAt" hidden></p>
+    </div>
+
+    <div class="admin-form-actions">
+      <button class="admin-btn admin-btn--primary admin-btn--full" type="submit" name="intent" value="draft" data-intent="draft">Save as draft</button>
+      <button class="admin-btn admin-btn--secondary admin-btn--full" type="submit" name="intent" value="publish" data-intent="publish">Publish now</button>
+      <button class="admin-btn admin-btn--secondary admin-btn--full" type="submit" name="intent" value="schedule" data-intent="schedule">Schedule</button>
+      <button class="admin-btn admin-btn--muted admin-btn--full" type="submit" name="intent" value="archive" data-intent="archive">Archive</button>
+    </div>
+
+    <p class="admin-help" id="form-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <script>
+    import { initProjectCreateForm } from '../../../scripts/admin/project-form';
+    initProjectCreateForm();
+  </script>
+</AdminLayout>

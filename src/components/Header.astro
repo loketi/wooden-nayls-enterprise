@@ -1,0 +1,399 @@
+---
+import Button from './Button.astro';
+import { NAV_ITEMS, SITE } from '../lib/site';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function isActive(href: string): boolean {
+  const target = href.replace(/\/+$/, '') || '/';
+  return target === '/' ? path === '/' : path === target || path.startsWith(`${target}/`);
+}
+---
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="/">
+      <img
+        class="brand__mark"
+        src="/images/logo-light.webp"
+        width="281"
+        height="360"
+        alt=""
+        decoding="async"
+      />
+      <span class="brand__text">
+        <span class="brand__name">Wooden Nayls</span>
+        <span class="brand__sub">Enterprise</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul role="list" class="site-nav__list">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a
+                class="site-nav__link"
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <div class="site-header__cta">
+        <Button href="/contact/" variant="inverse" size="sm">Request a quote</Button>
+      </div>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-toggle
+      >
+        <span class="visually-hidden" data-menu-label>Open menu</span>
+        <svg
+          class="menu-toggle__icon menu-toggle__icon--open"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M4 5h16"></path>
+          <path d="M4 12h16"></path>
+          <path d="M4 19h16"></path>
+        </svg>
+        <svg
+          class="menu-toggle__icon menu-toggle__icon--close"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="site-menu" data-menu hidden>
+    <nav aria-label="Mobile">
+      <ul role="list" class="mobile-menu__list">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a
+                class="mobile-menu__link"
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mobile-menu__footer">
+      <Button href="/contact/" variant="primary" fullWidth>Request a quote</Button>
+      <a class="mobile-menu__contact" href={SITE.phone.href}>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+          ></path>
+        </svg>
+        {SITE.phone.display}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+
+  if (header) {
+    const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const menu = header.querySelector<HTMLElement>('[data-menu]');
+    const label = header.querySelector<HTMLElement>('[data-menu-label]');
+    const desktop = window.matchMedia('(min-width: 1000px)');
+
+    if (toggle && menu) {
+      const setOpen = (open: boolean) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.classList.toggle('is-open', open);
+        menu.hidden = !open;
+        if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+      };
+
+      toggle.addEventListener('click', () => {
+        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+
+      menu.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a')) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        if (toggle.getAttribute('aria-expanded') !== 'true') return;
+        if (event.target instanceof Node && !header.contains(event.target)) {
+          setOpen(false);
+        }
+      });
+
+      desktop.addEventListener('change', (event) => {
+        if (event.matches) setOpen(false);
+      });
+    }
+  }
+</script>
+
+<style>
+  .site-header {
+    /* White focus rings on the blue header, including inside child components. */
+    --color-focus: var(--color-text-light);
+
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+    border-bottom: 3px solid var(--color-secondary);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--header-height);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-light);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand:hover {
+    color: var(--color-text-light);
+    text-decoration: none;
+  }
+
+  .brand__mark {
+    width: auto;
+    height: 2.5rem;
+  }
+
+  .brand__text {
+    display: grid;
+    gap: 0.05rem;
+    line-height: 1.05;
+  }
+
+  .brand__name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+  }
+
+  .brand__sub {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .site-nav__link {
+    display: inline-block;
+    padding: var(--space-2) 0.6rem;
+    border-radius: var(--radius-md);
+    color: var(--color-text-light);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .site-nav__link:hover {
+    background-color: rgb(255 255 255 / 0.14);
+    color: var(--color-text-light);
+    text-decoration: none;
+  }
+
+  .site-nav__link[aria-current='page'] {
+    font-weight: 700;
+    box-shadow: inset 0 -3px 0 var(--color-secondary);
+    border-radius: var(--radius-sm);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-header__cta {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: var(--radius-md);
+    color: var(--color-text-light);
+  }
+
+  .menu-toggle:hover {
+    background-color: rgb(255 255 255 / 0.14);
+  }
+
+  .menu-toggle .menu-toggle__icon--close,
+  .menu-toggle.is-open .menu-toggle__icon--open {
+    display: none;
+  }
+
+  .menu-toggle.is-open .menu-toggle__icon--close {
+    display: block;
+  }
+
+  .mobile-menu {
+    /* The panel is white, so restore the dark focus ring inside it. */
+    --color-focus: var(--color-primary-dark);
+
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    padding: var(--space-3) var(--container-padding) var(--space-6);
+    background-color: var(--color-bg-main);
+    color: var(--color-text-dark);
+    border-bottom: 3px solid var(--color-secondary);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu__list {
+    display: grid;
+  }
+
+  .mobile-menu__link {
+    display: block;
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-dark);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-menu__link:hover {
+    background-color: var(--color-bg-alt);
+    color: var(--color-primary-dark);
+    text-decoration: none;
+  }
+
+  .mobile-menu__link[aria-current='page'] {
+    color: var(--color-primary-dark);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+
+  .mobile-menu__footer {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .mobile-menu__contact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    color: var(--color-primary-dark);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-menu__contact:hover {
+    color: var(--color-primary-dark);
+  }
+
+  @media (min-width: 1000px) {
+    .menu-toggle,
+    .mobile-menu {
+      display: none;
+    }
+
+    .site-nav,
+    .site-header__cta {
+      display: block;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .brand__sub {
+      letter-spacing: 0.12em;
+    }
+  }
+</style>

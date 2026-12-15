@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import Badge from '../components/Badge.astro';
+---
+
+<Layout title="Page not found" description="The page you were looking for is not here." noindex>
+  <Section tone="alt" spacing="lg">
+    <div class="not-found">
+      <Badge tone="outline">404</Badge>
+      <h1>We can't find that page.</h1>
+      <p>
+        The link may be old, or the page may have moved. Try the home page, or contact us and we
+        will point you in the right direction.
+      </p>
+      <div class="not-found__actions">
+        <Button href="/" variant="primary">Back to home</Button>
+        <Button href="/contact/" variant="outline">Contact us</Button>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  .not-found {
+    max-width: 38rem;
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .not-found p {
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+</style>

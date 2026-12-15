@@ -1,0 +1,23 @@
+# Local development variables. Copy to .dev.vars (git-ignored) and fill in
+# real values only when a phase needs them.
+#
+#   cp .dev.vars.example .dev.vars
+#
+# Never commit .dev.vars. Production values live in Cloudflare dashboard/env.
+
+# Environment name used by the app (dev | demo | production).
+# APP_ENV=dev
+#
+# Local admin bypass is ONLY active when APP_ENV=dev AND the request hostname is
+# localhost/127.0.0.1/::1. It is disabled in demo/production.
+APP_ENV=dev
+
+# Cloudflare Access (admin protection). Required for demo/production admin.
+# ACCESS_TEAM_DOMAIN is your team domain, e.g. https://<team-name>.cloudflareaccess.com
+# ACCESS_AUD is the Application Audience (AUD) tag from the Access application.
+# ACCESS_TEAM_DOMAIN=
+# ACCESS_AUD=
+#
+# Optional: max video upload size in MB (default 100). Videos larger than the
+# Cloudflare request-size limit should use the multipart upload flow.
+# ADMIN_VIDEO_MAX_MB=100

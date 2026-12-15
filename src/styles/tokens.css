@@ -1,0 +1,93 @@
+:root {
+  /* Brand Colors */
+  --color-primary: #097BB5;        /* Headers, navigation bar, primary buttons, footer */
+  --color-primary-dark: #065B87;   /* Hover states for buttons and links */
+  --color-secondary: #2CA8E0;      /* Highlights, accents, icons, subtle borders */
+  
+  /* Backgrounds */
+  --color-bg-main: #FFFFFF;        /* Main page background */
+  --color-bg-alt: #F4F8FA;         /* Soft blue-tinted gray for alternating sections */
+  --color-bg-glass: #E6ECEF;       /* Card backgrounds or subtle dividers */
+
+  /* Typography */
+  --color-text-dark: #1A1A1A;      /* Headings and body text on light backgrounds */
+  --color-text-muted: #52606D;     /* Subtitles, captions, secondary info */
+  --color-text-light: #FFFFFF;     /* Text on #097BB5 blue backgrounds */
+
+  /* ------------------------------------------------------------------
+     Derived tokens. These reference the palette above; no new brand
+     colours are introduced. WhatsApp colours are its native brand colours
+     (required by the palette design tips).
+     ------------------------------------------------------------------ */
+
+  /* Semantic colours */
+  --color-link: var(--color-primary-dark);
+  --color-link-hover: var(--color-primary-dark);
+  --color-border: var(--color-bg-glass);
+  --color-border-strong: var(--color-secondary);
+  --color-focus: var(--color-primary-dark);
+  --color-focus-on-dark: var(--color-text-light);
+  --color-overlay: rgb(26 26 26 / 0.62);
+  --color-shadow: rgb(26 26 26 / 0.14);
+  --color-whatsapp: #25d366;
+  --color-whatsapp-ink: #075e54;
+  --color-whatsapp-deep: #128c7e;
+
+  /* Typography */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 1.15rem + 1.5vw, 2rem);
+  --text-3xl: clamp(1.9rem, 1.35rem + 2.6vw, 2.9rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-max: 72rem;
+  --container-narrow: 44rem;
+  --container-padding: clamp(1rem, 4vw, 2rem);
+  --header-height: 4.5rem;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px var(--color-shadow);
+  --shadow-md: 0 6px 18px var(--color-shadow);
+  --shadow-lg: 0 18px 48px var(--color-shadow);
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+
+  /* Stacking */
+  --z-header: 40;
+  --z-floating: 50;
+  --z-modal: 100;
+}

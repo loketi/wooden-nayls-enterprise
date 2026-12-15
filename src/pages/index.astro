@@ -1,0 +1,411 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import Button from '../components/Button.astro';
+import Badge from '../components/Badge.astro';
+import ContactDetails from '../components/ContactDetails.astro';
+import { SERVICES, whatsappUrl } from '../lib/site';
+
+const promises = [
+  {
+    title: 'We measure before we make',
+    body: 'Every job starts with a proper look at the space, so the finished piece fits the first time.',
+  },
+  {
+    title: 'One team, fewer gaps',
+    body: 'The people who make the joinery can also handle the glass, steel and ceiling work.',
+  },
+  {
+    title: 'Straight answers',
+    body: 'You will know what is possible, what it costs and how long it should take before we start.',
+  },
+  {
+    title: 'Built for daily use',
+    body: 'We choose materials and fixings that will hold up to real life, not just look good on handover.',
+  },
+];
+
+const quoteMessage =
+  'Hello Wooden Nayls Enterprise, I would like a quote. Here is what I have in mind: ';
+---
+
+<Layout
+  description="Carpentry, aluminium and glass fabrication, interior finishes and building supplies in Athi River. One team from the first measurement to the final finish."
+>
+  <Section tone="alt" spacing="lg">
+    <div class="hero">
+      <div class="hero__copy">
+        <p><Badge tone="outline">Athi River · Machakos</Badge></p>
+        <h1>Made properly. Fitted to your space.</h1>
+        <p class="hero__lede">
+          We are a carpentry, fabrication and supplies workshop in Athi River. From a single
+          wardrobe to a full shop fit-out, we take care of the work from the first measurement to
+          the last fix — and supply the materials that go with it.
+        </p>
+        <div class="hero__actions">
+          <Button href="/contact/" variant="primary" size="lg">Request a quote</Button>
+          <Button href={whatsappUrl(quoteMessage)} variant="whatsapp" size="lg" external>
+            Chat on WhatsApp
+          </Button>
+        </div>
+        <ul role="list" class="hero__points">
+          <li>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m5 12 5 5L20 7"></path>
+            </svg>
+            One team from measurement to fitting
+          </li>
+          <li>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m5 12 5 5L20 7"></path>
+            </svg>
+            Homes, shops, offices and sites
+          </li>
+          <li>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m5 12 5 5L20 7"></path>
+            </svg>
+            Based in Athi River, serving nearby areas
+          </li>
+        </ul>
+      </div>
+
+      <figure class="hero__figure">
+        <img
+          src="/images/sample-glass-work.webp"
+          width="900"
+          height="900"
+          alt="Sample photo of aluminium and glass work by Wooden Nayls Enterprise"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <figcaption>Sample photo — aluminium and glass work.</figcaption>
+      </figure>
+    </div>
+  </Section>
+
+  <Section eyebrow="What we do" title="One workshop, four ways we can help.">
+    <Fragment slot="actions">
+      <Button href="/services/" variant="outline">All services</Button>
+    </Fragment>
+
+    <div class="service-grid">
+      {
+        SERVICES.map((service) => (
+          <Card accent>
+            <Badge tone="outline">{service.tag}</Badge>
+            <h3>{service.name}</h3>
+            <p>{service.summary}</p>
+            <Fragment slot="footer">
+              <Button href={`/services/#${service.id}`} variant="ghost" fullWidth>
+                Read more<span class="visually-hidden"> about {service.name}</span>
+              </Button>
+            </Fragment>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section tone="alt">
+    <div class="promise">
+      <div class="promise__copy">
+        <p class="eyebrow">Why clients call us back</p>
+        <h2>Good work is mostly about care.</h2>
+        <p>
+          A kitchen, a shop front or a set of windows is only as good as the preparation behind it.
+          We take the time to get the details right, because that is what keeps a finish looking
+          clean long after we have packed up.
+        </p>
+        <p>
+          Our team combines traditional craftsmanship with modern techniques and materials. Steel
+          work is built to take daily use, and timber work is finished to feel right when you touch
+          it.
+        </p>
+        <Button href="/about/" variant="outline">More about us</Button>
+      </div>
+
+      <ul role="list" class="promise__list">
+        {
+          promises.map((promise) => (
+            <li class="promise__item">
+              <span class="promise__mark" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  focusable="false"
+                >
+                  <path d="m5 12 5 5L20 7"></path>
+                </svg>
+              </span>
+              <div>
+                <h3>{promise.title}</h3>
+                <p>{promise.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <Section eyebrow="See for yourself" title="The work, and the materials that go with it.">
+    <div class="explore">
+      <Card accent>
+        <Badge tone="primary">Projects</Badge>
+        <h3>See the work</h3>
+        <p>
+          Completed, current and upcoming jobs around Athi River — with the story behind each one
+          and the details that made the difference.
+        </p>
+        <Fragment slot="footer">
+          <Button href="/projects/" variant="primary" fullWidth>View projects</Button>
+        </Fragment>
+      </Card>
+
+      <Card accent>
+        <Badge tone="primary">Catalog</Badge>
+        <h3>Browse the catalog</h3>
+        <p>
+          Hardware, safety gear, tiles, sanitary ware and CCTV materials, with prices you can ask
+          about directly on WhatsApp.
+        </p>
+        <Fragment slot="footer">
+          <Button href="/catalog/" variant="primary" fullWidth>Open catalog</Button>
+        </Fragment>
+      </Card>
+    </div>
+  </Section>
+
+  <Section id="contact" eyebrow="Talk to us" title="Tell us what you have in mind." tone="alt">
+    <p class="contact__lede">
+      Send a photo, a rough size or just an idea. We will tell you what is possible, what it will
+      take and what it will cost. You can reach us by phone, WhatsApp or email, or visit the
+      workshop opposite Top Tank in Athi River.
+    </p>
+    <ContactDetails compact />
+  </Section>
+</Layout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-width: 38rem;
+  }
+
+  .hero__lede {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: 52ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .hero__points {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+
+  .hero__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .hero__points svg {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: var(--color-primary-dark);
+  }
+
+  .hero__figure {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 34rem;
+    justify-self: start;
+  }
+
+  .hero__figure img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero__figure figcaption {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .service-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .service-grid h3 {
+    font-size: var(--text-lg);
+  }
+
+  .service-grid p {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .eyebrow {
+    color: var(--color-primary-dark);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .promise {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .promise__copy {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-width: 40rem;
+  }
+
+  .promise__copy p:not(.eyebrow) {
+    color: var(--color-text-muted);
+  }
+
+  .promise__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .promise__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background-color: var(--color-bg-main);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .promise__mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-secondary);
+    color: var(--color-text-dark);
+  }
+
+  .promise__item h3 {
+    font-size: var(--text-base);
+  }
+
+  .promise__item p {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .explore {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .explore h3 {
+    font-size: var(--text-xl);
+  }
+
+  .explore p {
+    color: var(--color-text-muted);
+  }
+
+  .contact__lede {
+    max-width: 52rem;
+    margin-bottom: var(--space-6);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr);
+      gap: var(--space-12);
+    }
+
+    .hero__figure {
+      justify-self: end;
+    }
+
+    .promise {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

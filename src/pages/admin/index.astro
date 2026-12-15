@@ -1,0 +1,52 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { countProjectsByPublishState, countProductsByPublishState } from '../../lib/db';
+
+const projectCounts = await countProjectsByPublishState();
+const productCounts = await countProductsByPublishState();
+const projectTotal = Object.values(projectCounts).reduce((a, b) => a + b, 0);
+const productTotal = Object.values(productCounts).reduce((a, b) => a + b, 0);
+---
+<AdminLayout
+  title="Dashboard"
+  heading="Welcome"
+  lede="Choose what you want to work on. You can add new items, change details, or decide when something appears on the website."
+>
+  <div class="admin-grid-2">
+    <a class="admin-big-link" href="/admin/projects/">
+      <h2 class="admin-big-link__title">Projects</h2>
+      <p class="admin-big-link__desc">Photos and stories of work you have done. Show customers what you can build.</p>
+      <ul class="admin-counts" aria-label="Project counts">
+        <li class="admin-count"><strong>{projectTotal}</strong> total</li>
+        <li class="admin-count"><strong>{projectCounts.published}</strong> live on website</li>
+        <li class="admin-count"><strong>{projectCounts.scheduled}</strong> scheduled</li>
+        <li class="admin-count"><strong>{projectCounts.draft}</strong> drafts</li>
+        <li class="admin-count"><strong>{projectCounts.archived}</strong> archived</li>
+      </ul>
+      <span class="admin-big-link__cta">Open projects →</span>
+    </a>
+
+    <a class="admin-big-link" href="/admin/catalog/">
+      <h2 class="admin-big-link__title">Catalog</h2>
+      <p class="admin-big-link__desc">Items you sell or supply, with prices and photos. Customers can ask about an item on WhatsApp.</p>
+      <ul class="admin-counts" aria-label="Catalog counts">
+        <li class="admin-count"><strong>{productTotal}</strong> total</li>
+        <li class="admin-count"><strong>{productCounts.published}</strong> live on website</li>
+        <li class="admin-count"><strong>{productCounts.scheduled}</strong> scheduled</li>
+        <li class="admin-count"><strong>{productCounts.draft}</strong> drafts</li>
+        <li class="admin-count"><strong>{productCounts.archived}</strong> archived</li>
+      </ul>
+      <span class="admin-big-link__cta">Open catalog →</span>
+    </a>
+  </div>
+
+  <div class="admin-card" style="margin-top:1rem;">
+    <h2 class="admin-section-title">Quick tips</h2>
+    <ul style="margin:0.75rem 0 0; padding-left:1.2rem; color:var(--color-text-muted); display:grid; gap:0.5rem;">
+      <li><strong>Save as draft</strong> keeps your work private until you are ready.</li>
+      <li><strong>Publish now</strong> puts the item on the website straight away.</li>
+      <li><strong>Schedule</strong> puts it on the website at the date and time you choose (Kenya time).</li>
+      <li><strong>Archive</strong> hides it from the website, but keeps it here so you can bring it back later.</li>
+    </ul>
+  </div>
+</AdminLayout>
