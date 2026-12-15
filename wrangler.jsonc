@@ -28,8 +28,7 @@
       "workers_dev": true,
       "vars": {
         "APP_ENV": "demo",
-        // Replace YOUR-SUBDOMAIN after the first deploy.
-        "SITE_URL": "https://wooden-nayls-demo.YOUR-SUBDOMAIN.workers.dev",
+        "SITE_URL": "https://wooden-nayls-demo.workers.dev",
         "WHATSAPP_NUMBER": "254737786390",
       },
       // Replace database_id with the real D1 id from `wrangler d1 create`.
@@ -37,7 +36,7 @@
         {
           "binding": "DB",
           "database_name": "wooden-nayls-demo",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "d4f785cb-87cb-499e-b722-a3b5f14f6ebc",
           "migrations_dir": "migrations",
         },
       ],
