@@ -27,9 +27,11 @@
       },
       "workers_dev": true,
       "vars": {
-        "APP_ENV": "demo",
-        "SITE_URL": "https://wooden-nayls-enterprise.workers.dev",
+        "APP_ENV": "production",
+        "SITE_URL": "https://wooden-nayls-enterprise.pshangwe.workers.dev",
         "WHATSAPP_NUMBER": "254737786390",
+        "ACCESS_TEAM_DOMAIN": "https://nameless-glade-3806.cloudflareaccess.com",
+        "ACCESS_AUD": "e15193e2ba7ca1f03c39aafcfea3e33c9d1ecfe06645673d16bc7e399733534a"
       },
       // Replace database_id with the real D1 id from `wrangler d1 create`.
       "d1_databases": [
@@ -63,11 +65,10 @@
       // attached and Access protects /admin/* + /api/admin/*. Keep false for production.
       "workers_dev": false,
       "vars": {
-        "APP_ENV": "production",
-        "SITE_URL": "https://woodennayls.co.ke",
+        "APP_ENV": "demo",
+        "SITE_URL": "https://wooden-nayls-enterprise.pshangwe.workers.dev",
         "WHATSAPP_NUMBER": "254737786390",
-        "ACCESS_TEAM_DOMAIN": "https://nameless-glade-3806.cloudflareaccess.com",
-        "ACCESS_AUD": "93b81999cda17b561fa9d220e6ae1b956c54f196017854ef0a222518e03e842d"
+       
       },
       "d1_databases": [
         {
