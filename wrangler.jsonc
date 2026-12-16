@@ -66,6 +66,8 @@
         "APP_ENV": "production",
         "SITE_URL": "https://woodennayls.co.ke",
         "WHATSAPP_NUMBER": "254737786390",
+        "ACCESS_TEAM_DOMAIN": "https://nameless-glade-3806.cloudflareaccess.com",
+        "ACCESS_AUD": "e15193e2ba7ca1f03c39aafcfea3e33c9d1ecfe06645673d16bc7e399733534a"
       },
       "d1_databases": [
         {
