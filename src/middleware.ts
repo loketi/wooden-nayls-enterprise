@@ -21,7 +21,7 @@ import {
   verifyAccessJwt,
   type AccessIdentity,
 } from './lib/access';
-import { adminMutationProblem, isAdminApiPath, isAdminPath, isLocalHostname, isWorkersDevHostname } from './lib/admin';
+import { adminHostBlockedReason, adminMutationProblem, isAdminApiPath, isAdminPath, isLocalHostname } from './lib/admin';
 import { resolveLegacyRedirect } from './lib/redirects';
 import { applySecurityHeaders } from './lib/security';
 
@@ -84,18 +84,24 @@ async function authenticateAdmin(request: Request, url: URL, environment: AppEnv
   | { ok: true; identity: AccessIdentity }
   | { ok: false; response: Response }
 > {
-  // Rule 2: do not expose admin on a workers.dev/preview hostname in production.
-  // The real site should use the custom domain protected by Cloudflare Access.
-  if (environment === 'production' && isWorkersDevHostname(url.hostname)) {
-    return {
-      ok: false,
-      response: deniedResponse(
-        request,
-        'Admin not available here',
-        'The admin area is not available on this preview address. Please use the main website address.',
-        403,
-      ),
-    };
+  // Admin host policy:
+  // - demo: admin works only on the exact SITE_URL host (case-insensitive, port
+  //   ignored). Version/preview hosts do not match and stay blocked.
+  // - production: admin works only on the SITE_URL host, and any workers.dev or
+  //   preview host is blocked. (Rule 2 / AGENTS.md.)
+  if (environment === 'demo' || environment === 'production') {
+    const blocked = adminHostBlockedReason(url.hostname, environment, readEnv('SITE_URL'));
+    if (blocked) {
+      return {
+        ok: false,
+        response: deniedResponse(
+          request,
+          'Admin not available here',
+          'The admin area is not available on this preview address. Please use the main website address.',
+          403,
+        ),
+      };
+    }
   }
 
   if (isDevBypassEnabled(url, environment)) {

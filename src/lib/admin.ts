@@ -45,10 +45,8 @@ export function isLocalHostname(hostname: string): boolean {
   );
 }
 
-/** Deployed Workers and their version previews use a workers.dev hostname. */
-export function isWorkersDevHostname(hostname: string): boolean {
-  return hostname === 'workers.dev' || hostname.endsWith('.workers.dev');
-}
+export type { AdminHostEnvironment } from './admin-host';
+export { adminHostBlockedReason, isWorkersDevHostname, siteUrlHostname } from './admin-host';
 
 /**
  * Return a friendly reason when a state-changing admin request is not a
